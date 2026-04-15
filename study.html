@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Study — CPU Scheduling | CPU Scheduler</title>
+  <meta name="description" content="Learn CPU Scheduling algorithms in Operating Systems: FCFS, SJF, SRTF, Round Robin, Priority. Concepts, terminologies, and types explained."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="study.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div class="app-wrapper">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo-area">
+          <a href="index.html" class="logo-link">
+            <div class="logo-icon">⚙️</div>
+            <span class="logo-text">CPU <span class="accent">Scheduler</span></span>
+          </a>
+        </div>
+        <nav class="header-nav">
+          <a href="index.html" class="nav-link">Visualizer</a>
+          <a href="study.html" class="nav-link active">Study</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- HERO BANNER -->
+    <div class="study-hero">
+      <div class="study-hero-inner">
+        <div class="hero-tag">Operating Systems</div>
+        <h1 class="hero-title">CPU Scheduling<br/><span class="hero-accent">Study Guide</span></h1>
+        <p class="hero-desc">Master CPU scheduling concepts, terminologies, algorithm types and worked examples — all in one interactive guide.</p>
+        <div class="hero-chips">
+          <span class="chip">📌 Concepts</span>
+          <span class="chip">📖 Terminologies</span>
+          <span class="chip">⚙️ Algorithms</span>
+          <span class="chip">📊 Worked Examples</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDY TABS BAR -->
+    <div class="study-tabs-bar">
+      <div class="study-tabs-inner">
+        <button class="study-tab active" id="stab-overview" onclick="switchStudyTab('overview')">
+          <span>🖥️</span> CPU Scheduling Overview
+        </button>
+        <button class="study-tab" id="stab-sjf" onclick="switchStudyTab('sjf')">
+          <span>⚡</span> Shortest Job First
+        </button>
+        <button class="study-tab" id="stab-fcfs" onclick="switchStudyTab('fcfs')">
+          <span>🚶</span> First Come First Serve
+        </button>
+        <button class="study-tab" id="stab-srtf" onclick="switchStudyTab('srtf')">
+          <span>⏱️</span> Shortest Remaining Time
+        </button>
+        <button class="study-tab" id="stab-rr" onclick="switchStudyTab('rr')">
+          <span>🔄</span> Round Robin
+        </button>
+        <button class="study-tab" id="stab-priority" onclick="switchStudyTab('priority')">
+          <span>🏆</span> Priority Scheduling
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TAB 1 — CPU SCHEDULING OVERVIEW
+         ═══════════════════════════════════════ -->
+    <div class="study-body" id="tab-overview">
+
+      <!-- 1. Introduction -->
+      <section class="study-card" id="intro">
+        <div class="card-icon-wrap" style="--c: #6366f1;"><span>🖥️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">What is CPU Scheduling?</h2>
+          <p>CPU scheduling is a process used by the operating system to decide which task or process gets to use the CPU at a particular time. This is important because a CPU can only handle one task at a time, but there are usually many tasks that need to be processed.</p>
+          <div class="purpose-list">
+            <div class="purpose-item">
+              <span class="purpose-icon" style="background:#eff6ff; color:#2563eb;">📈</span>
+              <div>
+                <strong>Maximize CPU Utilization</strong>
+                <p>Keep the processor as busy as possible to avoid wasted cycles.</p>
+              </div>
+            </div>
+            <div class="purpose-item">
+              <span class="purpose-icon" style="background:#f0fdf4; color:#16a34a;">⏱️</span>
+              <div>
+                <strong>Minimize Response &amp; Waiting Time</strong>
+                <p>Reduce the time processes spend waiting in the ready queue.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Need -->
+      <section class="study-card" id="need">
+        <div class="card-icon-wrap" style="--c: #0ea5e9;"><span>❓</span></div>
+        <div class="card-body">
+          <h2 class="card-title">What is the Need for a CPU Scheduling Algorithm?</h2>
+          <p>CPU scheduling is the process of deciding which process will own the CPU to use while another process is suspended. The main function of CPU scheduling is to ensure that whenever the CPU remains idle, the OS has at least selected one of the processes available in the ready-to-use line.</p>
+          <div class="info-box">
+            <span class="info-icon">💡</span>
+            <span>Without a scheduling algorithm, processes would have to compete randomly for CPU time — leading to starvation, unfair distribution, and poor system performance.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Terminologies -->
+      <section class="study-card" id="terminologies">
+        <div class="card-icon-wrap" style="--c: #10b981;"><span>📖</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Terminologies Used in CPU Scheduling</h2>
+          <div class="term-grid">
+            <div class="term-card" style="--tc: #6366f1;">
+              <div class="term-name">Arrival Time</div>
+              <div class="term-def">The time at which the process arrives in the ready queue.</div>
+            </div>
+            <div class="term-card" style="--tc: #0ea5e9;">
+              <div class="term-name">Completion Time</div>
+              <div class="term-def">The time at which the process completes its execution.</div>
+            </div>
+            <div class="term-card" style="--tc: #10b981;">
+              <div class="term-name">Burst Time</div>
+              <div class="term-def">Time required by a process for CPU execution.</div>
+            </div>
+            <div class="term-card" style="--tc: #f59e0b;">
+              <div class="term-name">Turnaround Time</div>
+              <div class="term-def">Time difference between completion time and arrival time.</div>
+              <div class="term-formula">TAT = Completion Time − Arrival Time</div>
+            </div>
+            <div class="term-card" style="--tc: #ef4444;">
+              <div class="term-name">Waiting Time</div>
+              <div class="term-def">Time difference between turnaround time and burst time.</div>
+              <div class="term-formula">WT = Turnaround Time − Burst Time</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Design Criteria -->
+      <section class="study-card" id="criteria">
+        <div class="card-icon-wrap" style="--c: #f59e0b;"><span>⚙️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Things to Consider While Designing a CPU Scheduling Algorithm</h2>
+          <p>Different CPU Scheduling algorithms have different structures and the choice of a particular algorithm depends on a variety of factors.</p>
+          <div class="criteria-list">
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#6366f1;"></div>
+              <div><strong>CPU Utilization</strong><p>Keep the CPU as busy as possible. In real-time systems it varies from <em>40 to 90%</em> depending on system load.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#0ea5e9;"></div>
+              <div><strong>Throughput</strong><p>The number of processes completed per unit time. Varies with the length or duration of the processes.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#10b981;"></div>
+              <div><strong>Turnaround Time</strong><p>Time elapsed from process delivery to completion — includes memory wait, queue wait, CPU time, and I/O wait.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#f59e0b;"></div>
+              <div><strong>Waiting Time</strong><p>The scheduling algorithm only affects time spent in the ready queue, not the actual execution time.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#ef4444;"></div>
+              <div><strong>Response Time</strong><p>Time from submission until the first response is issued. Often more important than TAT in interactive systems.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Types -->
+      <section class="study-card" id="types">
+        <div class="card-icon-wrap" style="--c: #8b5cf6;"><span>🔀</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Types of CPU Scheduling Algorithms</h2>
+          <p>There are mainly two types of scheduling methods:</p>
+          <div class="type-compare">
+            <div class="type-box" style="--tb: #6366f1;">
+              <div class="type-header"><span class="type-badge" style="background:#6366f1;">Preemptive</span></div>
+              <p>Used when a process switches from <strong>running → ready</strong> or <strong>waiting → ready</strong>. CPU can be taken away from a running process.</p>
+              <ul class="type-examples">
+                <li>SRTF (Shortest Remaining Time First)</li>
+                <li>Round Robin (RR)</li>
+                <li>Priority (Preemptive)</li>
+              </ul>
+            </div>
+            <div class="type-box" style="--tb: #10b981;">
+              <div class="type-header"><span class="type-badge" style="background:#10b981;">Non-Preemptive</span></div>
+              <p>Used when a process <strong>terminates</strong> or switches from <strong>running → waiting</strong>. Once started, it runs to completion.</p>
+              <ul class="type-examples">
+                <li>FCFS (First Come First Serve)</li>
+                <li>SJF (Shortest Job First)</li>
+                <li>Priority (Non-Preemptive)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="study-cta">
+        <div class="cta-text">
+          <h3>Ready to visualize?</h3>
+          <p>Try the interactive CPU Scheduling Visualizer and see Gantt charts in real time.</p>
+        </div>
+        <a href="index.html" class="cta-btn"><span>▶</span> Open Visualizer</a>
+      </div>
+
+    </div><!-- /#tab-overview -->
+
+
+    <!-- ═══════════════════════════════════════
+         TAB 2 — SHORTEST JOB FIRST
+         ═══════════════════════════════════════ -->
+    <div class="study-body" id="tab-sjf" style="display:none;">
+
+      <!-- Hero sub-banner for SJF -->
+      <div class="algo-hero-banner" style="--ab: #0ea5e9;">
+        <div class="algo-hero-left">
+          <span class="algo-hero-badge">Non-Preemptive · Optimal Avg. WT</span>
+          <h2 class="algo-hero-title">Shortest Job First <span>(SJF)</span></h2>
+          <p class="algo-hero-sub">Also known as Shortest Job Next (SJN). Selects the waiting process with the <em>smallest execution time</em> to execute next — significantly reducing average waiting time.</p>
+        </div>
+        <div class="algo-hero-right">
+          <div class="algo-stat"><span class="stat-val">Min</span><span class="stat-label">Avg. Waiting Time</span></div>
+          <div class="algo-stat"><span class="stat-val">✓</span><span class="stat-label">Optimal for Batch</span></div>
+          <div class="algo-stat"><span class="stat-val">⚠️</span><span class="stat-label">Starvation Risk</span></div>
+        </div>
+      </div>
+
+      <!-- Estimation Formula -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #0ea5e9;"><span>🔢</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Estimation Formula Concept in SJF</h2>
+          <p>The exact burst time of a process may not be known in advance. In such scenarios, an <strong>estimation formula</strong> is used to predict the next burst time based on previous burst times.</p>
+
+          <div class="formula-block">
+            <div class="formula-label">Exponential Averaging Formula</div>
+            <div class="formula-math">T<sub>n+1</sub> = α · t<sub>n</sub> + (1 − α) · T<sub>n</sub></div>
+            <div class="formula-vars">
+              <div class="fvar"><span class="fvar-sym">T<sub>n+1</sub></span><span class="fvar-desc">Predicted burst time for the <em>next</em> process</span></div>
+              <div class="fvar"><span class="fvar-sym">T<sub>n</sub></span><span class="fvar-desc">Previously predicted burst time</span></div>
+              <div class="fvar"><span class="fvar-sym">t<sub>n</sub></span><span class="fvar-desc">Actual burst time of the previous process</span></div>
+              <div class="fvar"><span class="fvar-sym">α</span><span class="fvar-desc">Smoothing factor &nbsp;(0 ≤ α ≤ 1)</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Characteristics -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #8b5cf6;"><span>✨</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Characteristics of SJF Scheduling</h2>
+          <div class="criteria-list">
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#10b981;"></div>
+              <div><strong>Minimum Average Waiting Time</strong><p>SJF has the advantage of having the minimum average waiting time among all OS scheduling algorithms.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#0ea5e9;"></div>
+              <div><strong>Unit-Based Time Association</strong><p>It is associated with each task as a unit of time required to complete.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#ef4444;"></div>
+              <div><strong>Starvation Risk</strong><p>May cause starvation if shorter processes keep coming. This problem can be solved using the concept of <strong>aging</strong>.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Worked Example -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #f59e0b;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Worked Example</h2>
+          <p>Consider the following processes with their arrival and burst times:</p>
+
+          <!-- Input Table -->
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead>
+                <tr><th>Process</th><th>Burst Time</th><th>Arrival Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>6 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#0ea5e9;">P2</span></td><td>8 ms</td><td>2 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>3 ms</td><td>4 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Step by step -->
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">1</div>
+              <div><strong>Time 0–6 (P1):</strong> P1 arrives at 0. It's the only process — runs for 6 ms. <em>Remaining: 0 ms</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#10b981;">2</div>
+              <div><strong>Time 6–9 (P3):</strong> At time 6, both P2 (8 ms) and P3 (3 ms) are available. P3 has shorter burst — runs for 3 ms. <em>Remaining: 0 ms</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#0ea5e9;">3</div>
+              <div><strong>Time 9–17 (P2):</strong> P2 is the only remaining process — runs for 8 ms. <em>Remaining: 0 ms</em></div>
+            </div>
+          </div>
+
+          <!-- Gantt Chart visual -->
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#6366f1; flex:6;">P1</div>
+              <div class="sg-block" style="background:#10b981; flex:3;">P3</div>
+              <div class="sg-block" style="background:#0ea5e9; flex:8;">P2</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:35.3%">6</span>
+              <span style="left:52.9%">9</span>
+              <span style="left:100%">17</span>
+            </div>
+          </div>
+
+          <!-- Results Table -->
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead>
+                <tr>
+                  <th>Process</th><th>AT</th><th>BT</th><th>CT</th>
+                  <th>TAT = CT−AT</th><th>WT = TAT−BT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>6</td><td>6</td>
+                  <td class="cell-highlight">6 − 0 = <strong>6</strong></td>
+                  <td class="cell-ok">6 − 6 = <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#0ea5e9;">P2</span></td>
+                  <td>2</td><td>8</td><td>17</td>
+                  <td class="cell-highlight">17 − 2 = <strong>15</strong></td>
+                  <td class="cell-warn">15 − 8 = <strong>7</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>4</td><td>3</td><td>9</td>
+                  <td class="cell-highlight">9 − 4 = <strong>5</strong></td>
+                  <td class="cell-highlight">5 − 3 = <strong>2</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Averages -->
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#0ea5e9;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(6 + 15 + 5) / 3</div>
+              <div class="avg-result">= 8.6 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(0 + 7 + 2) / 3</div>
+              <div class="avg-result">= 3 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Implementation Steps -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #6366f1;"><span>🛠️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Implementation Steps</h2>
+          <div class="impl-steps">
+            <div class="impl-step"><span class="impl-num">1</span><span>Input number of processes and their burst/arrival times.</span></div>
+            <div class="impl-step"><span class="impl-num">2</span><span>Sort processes by burst time (if same, use arrival order).</span></div>
+            <div class="impl-step"><span class="impl-num">3</span><span>Start with the process having the shortest burst time.</span></div>
+            <div class="impl-step"><span class="impl-num">4</span><span>Calculate <strong>Completion Time</strong> = Start Time + Burst Time.</span></div>
+            <div class="impl-step"><span class="impl-num">5</span><span>Calculate <strong>Turnaround Time</strong> = Completion Time − Arrival Time.</span></div>
+            <div class="impl-step"><span class="impl-num">6</span><span>Calculate <strong>Waiting Time</strong> = Turnaround Time − Burst Time.</span></div>
+            <div class="impl-step"><span class="impl-num">7</span><span>Repeat until all processes are completed.</span></div>
+            <div class="impl-step"><span class="impl-num">8</span><span>Compute average waiting time and turnaround time.</span></div>
+            <div class="impl-step"><span class="impl-num">9</span><span>Display completion, waiting, and turnaround times for each process.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advantages & Disadvantages -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #10b981;"><span>⚖️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Advantages &amp; Disadvantages</h2>
+          <div class="pros-cons">
+            <div class="pros-block">
+              <div class="pros-header"><span>✅</span> Advantages</div>
+              <ul class="pros-list">
+                <li>Better than FCFS — reduces average waiting time.</li>
+                <li>Generally used for long-term scheduling.</li>
+                <li>Suitable for batch jobs where run times are known.</li>
+                <li>Probably optimal in terms of average Turnaround Time (TAT).</li>
+              </ul>
+            </div>
+            <div class="cons-block">
+              <div class="cons-header"><span>❌</span> Disadvantages</div>
+              <ul class="cons-list">
+                <li>May cause very long turnaround times or <strong>starvation</strong>.</li>
+                <li>Job completion time must be known in advance.</li>
+                <li>Complicated to predict the length of upcoming CPU requests.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="study-cta">
+        <div class="cta-text">
+          <h3>Try SJF in the Visualizer!</h3>
+          <p>Run the SJF algorithm interactively with your own process data and see the Gantt chart live.</p>
+        </div>
+        <a href="index.html#tab-sjf" class="cta-btn" onclick="localStorage.setItem('startAlgo','sjf')"><span>▶</span> Try SJF Now</a>
+      </div>
+
+    </div><!-- /#tab-sjf -->
+
+
+    <!-- ═══════════════════════════════════════
+         TAB 3 — FIRST COME FIRST SERVE
+         ═══════════════════════════════════════ -->
+    <div class="study-body" id="tab-fcfs" style="display:none;">
+
+      <!-- Hero sub-banner for FCFS -->
+      <div class="algo-hero-banner" style="--ab: #f59e0b;">
+        <div class="algo-hero-left">
+          <span class="algo-hero-badge">Non-Preemptive · Simplest Algorithm</span>
+          <h2 class="algo-hero-title">First Come, First Serve <span>(FCFS)</span></h2>
+          <p class="algo-hero-sub">The simplest CPU scheduling algorithm. Processes are executed in the <em>exact order they arrive</em> in the ready queue — no priorities, no preemption, just a fair queue.</p>
+        </div>
+        <div class="algo-hero-right">
+          <div class="algo-stat"><span class="stat-val">FIFO</span><span class="stat-label">Queue Order</span></div>
+          <div class="algo-stat"><span class="stat-val">✓</span><span class="stat-label">No Starvation</span></div>
+          <div class="algo-stat"><span class="stat-val">⚠️</span><span class="stat-label">Convoy Effect</span></div>
+        </div>
+      </div>
+
+      <!-- How it Works -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #f59e0b;"><span>🔄</span></div>
+        <div class="card-body">
+          <h2 class="card-title">How Does FCFS Work?</h2>
+          <p>The mechanics of FCFS are straightforward and mirror real-world queuing (like customers at a grocery store):</p>
+          <div class="impl-steps">
+            <div class="impl-step"><span class="impl-num">1</span><span><strong>Arrival:</strong> Processes enter the system and are placed in a queue in the order they arrive.</span></div>
+            <div class="impl-step"><span class="impl-num">2</span><span><strong>Execution:</strong> The CPU takes the first process from the front of the queue and executes it until <em>complete</em>.</span></div>
+            <div class="impl-step"><span class="impl-num">3</span><span><strong>Repeat:</strong> The CPU takes the next process in the queue and repeats until no processes remain.</span></div>
+          </div>
+          <div class="info-box" style="margin-top:1rem;">
+            <span class="info-icon">📌</span>
+            <span>FCFS is <strong>non-preemptive</strong> — once a process starts running, it cannot be stopped until it voluntarily relinquishes the CPU (on termination or I/O).</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formulae -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #8b5cf6;"><span>🔢</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Key Formulae</h2>
+          <div class="term-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+            <div class="term-card" style="--tc: #f59e0b;">
+              <div class="term-name">Turnaround Time (TAT)</div>
+              <div class="term-formula">TAT = Completion Time − Arrival Time</div>
+            </div>
+            <div class="term-card" style="--tc: #10b981;">
+              <div class="term-name">Waiting Time (WT)</div>
+              <div class="term-formula">WT = Turnaround Time − Burst Time</div>
+            </div>
+            <div class="term-card" style="--tc: #0ea5e9;">
+              <div class="term-name">Completion Time (CT)</div>
+              <div class="term-formula">CT = Start Time + Burst Time</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 1 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #6366f1;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 1 — Same Arrival Time</h2>
+          <p>All three processes arrive at time 0. They are executed in the order P1 → P2 → P3.</p>
+
+          <!-- Input Table -->
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead>
+                <tr><th>Process</th><th>Arrival Time</th><th>Burst Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>0 ms</td><td>5 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#f59e0b;">P2</span></td><td>0 ms</td><td>3 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>0 ms</td><td>8 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Steps -->
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">1</div>
+              <div><strong>Time 0–5 (P1):</strong> P1 arrives first and executes for 5 ms. <em>CT = 5</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#f59e0b;">2</div>
+              <div><strong>Time 5–8 (P2):</strong> P2 is next in queue, executes for 3 ms. <em>CT = 8</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#10b981;">3</div>
+              <div><strong>Time 8–16 (P3):</strong> P3 runs last for 8 ms. <em>CT = 16</em></div>
+            </div>
+          </div>
+
+          <!-- Gantt Chart -->
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#6366f1; flex:5;">P1</div>
+              <div class="sg-block" style="background:#f59e0b; flex:3;">P2</div>
+              <div class="sg-block" style="background:#10b981; flex:8;">P3</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:31.25%">5</span>
+              <span style="left:50%">8</span>
+              <span style="left:100%">16</span>
+            </div>
+          </div>
+
+          <!-- Results Table -->
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead>
+                <tr>
+                  <th>Process</th><th>AT</th><th>BT</th><th>CT</th>
+                  <th>TAT = CT−AT</th><th>WT = TAT−BT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>5</td><td>5</td>
+                  <td class="cell-highlight">5 − 0 = <strong>5</strong></td>
+                  <td class="cell-ok">5 − 5 = <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#f59e0b;">P2</span></td>
+                  <td>0</td><td>3</td><td>8</td>
+                  <td class="cell-highlight">8 − 0 = <strong>8</strong></td>
+                  <td class="cell-warn">8 − 3 = <strong>5</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>0</td><td>8</td><td>16</td>
+                  <td class="cell-highlight">16 − 0 = <strong>16</strong></td>
+                  <td class="cell-warn">16 − 8 = <strong>8</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Averages -->
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#f59e0b;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(5 + 8 + 16) / 3</div>
+              <div class="avg-result">= 9.67 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(0 + 5 + 8) / 3</div>
+              <div class="avg-result">= 4.33 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 2 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #0ea5e9;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 2 — Different Arrival Times</h2>
+          <p>Processes arrive at different times. FCFS still runs them in arrival order, but later-arriving processes must wait for earlier ones to finish.</p>
+
+          <!-- Input Table -->
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead>
+                <tr><th>Process</th><th>Burst Time</th><th>Arrival Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#0ea5e9;">P2</span></td><td>3 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>5 ms</td><td>2 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>4 ms</td><td>4 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Steps -->
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num" style="background:#0ea5e9;">1</div>
+              <div><strong>Time 0–3 (P2):</strong> P2 arrives at 0, runs for 3 ms. CT = 0 + 3 = <em>3</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">2</div>
+              <div><strong>Time 3–8 (P1):</strong> P1 arrived at 2 but waited for P2. Starts at 3, runs for 5 ms. CT = 3 + 5 = <em>8</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#10b981;">3</div>
+              <div><strong>Time 8–12 (P3):</strong> P3 arrived at 4 but waited for P1. Starts at 8, runs for 4 ms. CT = 8 + 4 = <em>12</em></div>
+            </div>
+          </div>
+
+          <!-- Gantt Chart -->
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#0ea5e9; flex:3;">P2</div>
+              <div class="sg-block" style="background:#6366f1; flex:5;">P1</div>
+              <div class="sg-block" style="background:#10b981; flex:4;">P3</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:25%">3</span>
+              <span style="left:66.67%">8</span>
+              <span style="left:100%">12</span>
+            </div>
+          </div>
+
+          <!-- Results Table -->
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead>
+                <tr>
+                  <th>Process</th><th>AT</th><th>BT</th><th>CT</th>
+                  <th>TAT = CT−AT</th><th>WT = TAT−BT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#0ea5e9;">P2</span></td>
+                  <td>0</td><td>3</td><td>3</td>
+                  <td class="cell-highlight">3 − 0 = <strong>3</strong></td>
+                  <td class="cell-ok">3 − 3 = <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>2</td><td>5</td><td>8</td>
+                  <td class="cell-highlight">8 − 2 = <strong>6</strong></td>
+                  <td class="cell-highlight">6 − 5 = <strong>1</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>4</td><td>4</td><td>12</td>
+                  <td class="cell-highlight">12 − 4 = <strong>8</strong></td>
+                  <td class="cell-warn">8 − 4 = <strong>4</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Averages -->
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#0ea5e9;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(3 + 6 + 8) / 3</div>
+              <div class="avg-result">= 5.67 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(0 + 1 + 4) / 3</div>
+              <div class="avg-result">= 1.67 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Convoy Effect -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #ef4444;"><span>🚛</span></div>
+        <div class="card-body">
+          <h2 class="card-title">The Convoy Effect</h2>
+          <p>The most notable drawback of FCFS is the <strong>convoy effect</strong>: if a long process arrives first, all subsequent shorter processes must wait behind it — even if they would finish in a fraction of the time.</p>
+          <div class="info-box" style="--ib: #fef2f2; border-color: #fecaca;">
+            <span class="info-icon" style="color:#ef4444;">⚠️</span>
+            <span>Imagine a slow truck blocking a highway: cars (short processes) pile up behind it, unable to pass except after the truck (long process) clears the road. This leads to poor CPU throughput and high average waiting times.</span>
+          </div>
+          <div class="criteria-list" style="margin-top:1rem;">
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#ef4444;"></div>
+              <div><strong>High Average Waiting Time</strong><p>Short processes forced to wait behind long ones inflate the average WT significantly.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#f59e0b;"></div>
+              <div><strong>Poor for Interactive Systems</strong><p>Response time suffers — not suitable for time-sharing or real-time environments.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#10b981;"></div>
+              <div><strong>No Starvation</strong><p>Every process eventually gets the CPU in arrival order — no process waits forever.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advantages & Disadvantages -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #10b981;"><span>⚖️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Advantages &amp; Disadvantages</h2>
+          <div class="pros-cons">
+            <div class="pros-block">
+              <div class="pros-header"><span>✅</span> Advantages</div>
+              <ul class="pros-list">
+                <li>Simplest and easiest CPU scheduling algorithm to implement.</li>
+                <li>Every process gets a chance to execute — fair queue-based approach.</li>
+                <li>No complex data structures required.</li>
+                <li>No risk of starvation — all processes eventually run.</li>
+                <li>Well suited for batch systems where longer execution periods are acceptable.</li>
+              </ul>
+            </div>
+            <div class="cons-block">
+              <div class="cons-header"><span>❌</span> Disadvantages</div>
+              <ul class="cons-list">
+                <li>Convoy effect — short processes wait behind long ones.</li>
+                <li>Average waiting time is much higher than other algorithms.</li>
+                <li>Not suitable for time-sharing operating systems.</li>
+                <li>Poor performance when a mix of long and short tasks arrive together.</li>
+                <li>Processes at the end of the queue wait the longest.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="study-cta">
+        <div class="cta-text">
+          <h3>Try FCFS in the Visualizer!</h3>
+          <p>Run the FCFS algorithm interactively with your own process data and see the Gantt chart live.</p>
+        </div>
+        <a href="index.html" class="cta-btn" onclick="localStorage.setItem('startAlgo','fcfs')"><span>▶</span> Try FCFS Now</a>
+      </div>
+
+    </div><!-- /#tab-fcfs -->
+
+
+    <!-- ═══════════════════════════════════════
+         TAB 4 — SHORTEST REMAINING TIME FIRST
+         ═══════════════════════════════════════ -->
+    <div class="study-body" id="tab-srtf" style="display:none;">
+
+      <!-- Hero sub-banner -->
+      <div class="algo-hero-banner" style="--ab: #ef4444;">
+        <div class="algo-hero-left">
+          <span class="algo-hero-badge">Preemptive · Extension of SJF</span>
+          <h2 class="algo-hero-title">Shortest Remaining Time First <span>(SRTF)</span></h2>
+          <p class="algo-hero-sub">The preemptive variant of SJF. The CPU always runs the process with the <em>least remaining burst time</em> — a new shorter arrival immediately preempts the current process.</p>
+        </div>
+        <div class="algo-hero-right">
+          <div class="algo-stat"><span class="stat-val">Min</span><span class="stat-label">Avg. Waiting Time</span></div>
+          <div class="algo-stat"><span class="stat-val">⚡</span><span class="stat-label">Preemptive</span></div>
+          <div class="algo-stat"><span class="stat-val">⚠️</span><span class="stat-label">Starvation Risk</span></div>
+        </div>
+      </div>
+
+      <!-- Key Concept -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #ef4444;"><span>🔑</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Key Concept</h2>
+          <p>SRTF works like a dynamic queue where the process closest to finishing always jumps to the front. Unlike SJF (which decides at arrival), SRTF re-evaluates the queue <strong>at every time unit</strong>.</p>
+          <div class="info-box">
+            <span class="info-icon">💡</span>
+            <span>When a new process arrives with a burst time shorter than the <em>remaining</em> time of the currently-running process, the CPU is immediately handed over to the new process.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Key Formulae -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #8b5cf6;"><span>🔢</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Key Formulae</h2>
+          <div class="term-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+            <div class="term-card" style="--tc: #ef4444;">
+              <div class="term-name">Turnaround Time (TAT)</div>
+              <div class="term-formula">TAT = Completion Time − Arrival Time</div>
+            </div>
+            <div class="term-card" style="--tc: #10b981;">
+              <div class="term-name">Waiting Time (WT)</div>
+              <div class="term-formula">WT = Turnaround Time − Burst Time</div>
+            </div>
+            <div class="term-card" style="--tc: #0ea5e9;">
+              <div class="term-name">Remaining Time</div>
+              <div class="term-formula">RT = Burst Time − Time Already Executed</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 1 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #6366f1;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 1 — Same Arrival Time</h2>
+          <p>All processes arrive at t = 0. Since there is no preemption opportunity (nothing arrives mid-execution), SRTF behaves like non-preemptive SJF — it picks the shortest burst first.</p>
+
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead>
+                <tr><th>Process</th><th>Burst Time</th><th>Arrival Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>6 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#0ea5e9;">P2</span></td><td>8 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>5 ms</td><td>0 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num" style="background:#10b981;">1</div>
+              <div><strong>Time 0–5 (P3):</strong> P3 has shortest remaining time (5 ms) → runs to completion. <em>CT = 5</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">2</div>
+              <div><strong>Time 5–11 (P1):</strong> P1 has shortest remaining time (6 ms) → runs to completion. <em>CT = 11</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#0ea5e9;">3</div>
+              <div><strong>Time 11–19 (P2):</strong> P2 is the only remaining process (8 ms) → runs to completion. <em>CT = 19</em></div>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#10b981; flex:5;">P3</div>
+              <div class="sg-block" style="background:#6366f1; flex:6;">P1</div>
+              <div class="sg-block" style="background:#0ea5e9; flex:8;">P2</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:26.3%">5</span>
+              <span style="left:57.9%">11</span>
+              <span style="left:100%">19</span>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead>
+                <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT−AT</th><th>WT = TAT−BT</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>6</td><td>11</td>
+                  <td class="cell-highlight">11 − 0 = <strong>11</strong></td>
+                  <td class="cell-warn">11 − 6 = <strong>5</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#0ea5e9;">P2</span></td>
+                  <td>0</td><td>8</td><td>19</td>
+                  <td class="cell-highlight">19 − 0 = <strong>19</strong></td>
+                  <td class="cell-warn">19 − 8 = <strong>11</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>0</td><td>5</td><td>5</td>
+                  <td class="cell-highlight">5 − 0 = <strong>5</strong></td>
+                  <td class="cell-ok">5 − 5 = <strong>0</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#ef4444;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(11 + 19 + 5) / 3</div>
+              <div class="avg-result">= 11.67 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(5 + 11 + 0) / 3</div>
+              <div class="avg-result">= 5.33 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 2 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #0ea5e9;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 2 — Different Arrival Times (Preemption Occurs)</h2>
+          <p>This is where SRTF truly differs from SJF. When a new process arrives with a shorter remaining time than the running process, it <strong>immediately preempts</strong> the CPU.</p>
+
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead>
+                <tr><th>Process</th><th>Burst Time</th><th>Arrival Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>6 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#f59e0b;">P2</span></td><td>3 ms</td><td>1 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>7 ms</td><td>2 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">1</div>
+              <div><strong>Time 0–1 (P1):</strong> Only P1 available. Runs for 1 ms. <em>Remaining = 5 ms</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#f59e0b;">2</div>
+              <div><strong>Time 1–4 (P2):</strong> P2 arrives with 3 ms &lt; P1's 5 ms remaining → preempts P1. P2 runs to completion. <em>CT(P2) = 4</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">3</div>
+              <div><strong>Time 4–9 (P1):</strong> P1 (5 ms left) shorter than P3 (7 ms) → P1 resumes and runs to completion. <em>CT(P1) = 9</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#10b981;">4</div>
+              <div><strong>Time 9–16 (P3):</strong> Only P3 remains (7 ms) → runs to completion. <em>CT(P3) = 16</em></div>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#6366f1; flex:1;">P1</div>
+              <div class="sg-block" style="background:#f59e0b; flex:3;">P2</div>
+              <div class="sg-block" style="background:#6366f1; flex:5;">P1</div>
+              <div class="sg-block" style="background:#10b981; flex:7;">P3</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:6.25%">1</span>
+              <span style="left:25%">4</span>
+              <span style="left:56.25%">9</span>
+              <span style="left:100%">16</span>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead>
+                <tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT−AT</th><th>WT = TAT−BT</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>6</td><td>9</td>
+                  <td class="cell-highlight">9 − 0 = <strong>9</strong></td>
+                  <td class="cell-highlight">9 − 6 = <strong>3</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#f59e0b;">P2</span></td>
+                  <td>1</td><td>3</td><td>4</td>
+                  <td class="cell-highlight">4 − 1 = <strong>3</strong></td>
+                  <td class="cell-ok">3 − 3 = <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>2</td><td>7</td><td>16</td>
+                  <td class="cell-highlight">16 − 2 = <strong>14</strong></td>
+                  <td class="cell-warn">14 − 7 = <strong>7</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#ef4444;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(9 + 3 + 14) / 3</div>
+              <div class="avg-result">= 8.67 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(3 + 0 + 7) / 3</div>
+              <div class="avg-result">= 3.33 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Implementation Steps -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #6366f1;"><span>🛠️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Implementation Steps</h2>
+          <div class="impl-steps">
+            <div class="impl-step"><span class="impl-num">1</span><span>Input number of processes with arrival time and burst time.</span></div>
+            <div class="impl-step"><span class="impl-num">2</span><span>Initialize remaining times (= burst times), current time = 0, and completed counter.</span></div>
+            <div class="impl-step"><span class="impl-num">3</span><span>At each time unit, add all arrived processes to the ready queue.</span></div>
+            <div class="impl-step"><span class="impl-num">4</span><span>Select the process with the <strong>shortest remaining time</strong>; preempt if a newly arrived process is shorter.</span></div>
+            <div class="impl-step"><span class="impl-num">5</span><span>Execute the selected process for 1 unit, decrement its remaining time, increment current time.</span></div>
+            <div class="impl-step"><span class="impl-num">6</span><span>If a process completes: record CT, compute TAT = CT − AT and WT = TAT − BT.</span></div>
+            <div class="impl-step"><span class="impl-num">7</span><span>Repeat Steps 3–6 until all processes are complete.</span></div>
+            <div class="impl-step"><span class="impl-num">8</span><span>Calculate and display average waiting time and average turnaround time.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advantages & Disadvantages -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #10b981;"><span>⚖️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Advantages &amp; Disadvantages</h2>
+          <div class="pros-cons">
+            <div class="pros-block">
+              <div class="pros-header"><span>✅</span> Advantages</div>
+              <ul class="pros-list">
+                <li>Minimizes average waiting time by always running the shortest-remaining process.</li>
+                <li>Short processes finish quickly — improves overall system responsiveness.</li>
+                <li>Time-critical tasks get CPU attention earlier than longer jobs.</li>
+              </ul>
+            </div>
+            <div class="cons-block">
+              <div class="cons-header"><span>❌</span> Disadvantages</div>
+              <ul class="cons-list">
+                <li>Long processes may suffer <strong>starvation</strong> if short jobs keep arriving continuously.</li>
+                <li>Accurate prediction of CPU burst time is difficult and often unreliable.</li>
+                <li>Frequent context switching increases overhead and can reduce overall performance.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="study-cta">
+        <div class="cta-text">
+          <h3>Try SRTF in the Visualizer!</h3>
+          <p>Run the SRTF algorithm interactively with your own process data and see the preemptive Gantt chart live.</p>
+        </div>
+        <a href="index.html" class="cta-btn" onclick="localStorage.setItem('startAlgo','srtf')"><span>▶</span> Try SRTF Now</a>
+      </div>
+
+    </div><!-- /#tab-srtf -->
+
+
+    <!-- ═══════════════════════════════════════
+         TAB 5 — ROUND ROBIN
+         ═══════════════════════════════════════ -->
+    <div class="study-body" id="tab-rr" style="display:none;">
+
+      <!-- Hero sub-banner -->
+      <div class="algo-hero-banner" style="--ab: #8b5cf6;">
+        <div class="algo-hero-left">
+          <span class="algo-hero-badge">Preemptive · Time-Sharing · Fairness</span>
+          <h2 class="algo-hero-title">Round Robin <span>(RR)</span></h2>
+          <p class="algo-hero-sub">Each process gets a fixed <em>time quantum</em> of CPU time in a cyclic order. If a process doesn't finish within its quantum it goes back to the end of the ready queue — ensuring every process gets an equal share.</p>
+        </div>
+        <div class="algo-hero-right">
+          <div class="algo-stat"><span class="stat-val">TQ</span><span class="stat-label">Time Quantum</span></div>
+          <div class="algo-stat"><span class="stat-val">⚖️</span><span class="stat-label">Fair Scheduling</span></div>
+          <div class="algo-stat"><span class="stat-val">✓</span><span class="stat-label">No Starvation</span></div>
+        </div>
+      </div>
+
+      <!-- How it Works -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #8b5cf6;"><span>🔄</span></div>
+        <div class="card-body">
+          <h2 class="card-title">How Round Robin Works</h2>
+          <p>Round Robin is named after the round-robin principle where each competitor gets equal turns. The OS rotates through all processes in order, giving each a fixed slice of CPU time.</p>
+          <div class="impl-steps">
+            <div class="impl-step"><span class="impl-num">1</span><span><strong>Arrival:</strong> Processes enter the system and join the ready queue.</span></div>
+            <div class="impl-step"><span class="impl-num">2</span><span><strong>Time Allocation:</strong> Each process is given a CPU time slice called the <strong>time quantum (TQ)</strong>.</span></div>
+            <div class="impl-step"><span class="impl-num">3</span><span><strong>Execution:</strong> The process runs for up to TQ milliseconds.</span></div>
+            <div class="impl-step"><span class="impl-num">4</span><span><strong>Rotation:</strong> If finished → exits. If not → goes back to the end of the queue.</span></div>
+            <div class="impl-step"><span class="impl-num">5</span><span><strong>Repeat:</strong> CPU cycles through the queue until all processes complete.</span></div>
+          </div>
+          <div class="info-box" style="margin-top:1rem;">
+            <span class="info-icon">💡</span>
+            <span>Choosing the right <strong>time quantum</strong> is critical — too small causes excessive context switching overhead; too large degrades into FCFS behaviour.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Key Formulae -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #0ea5e9;"><span>🔢</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Key Formulae</h2>
+          <div class="term-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+            <div class="term-card" style="--tc: #8b5cf6;">
+              <div class="term-name">Turnaround Time (TAT)</div>
+              <div class="term-formula">TAT = Completion Time − Arrival Time</div>
+            </div>
+            <div class="term-card" style="--tc: #10b981;">
+              <div class="term-name">Waiting Time (WT)</div>
+              <div class="term-formula">WT = Turnaround Time − Burst Time</div>
+            </div>
+            <div class="term-card" style="--tc: #f59e0b;">
+              <div class="term-name">Time Quantum (TQ)</div>
+              <div class="term-formula">Fixed slice allocated to each process per turn</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 1 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #6366f1;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 1 — Same Arrival Time &nbsp;<span style="font-size:.85rem;font-weight:500;color:#8b5cf6;">TQ = 2 ms</span></h2>
+          <p>All three processes arrive at t = 0. The CPU cycles through them in order, each getting 2 ms per turn.</p>
+
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead><tr><th>Process</th><th>Burst Time</th><th>Arrival Time</th></tr></thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>4 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#0ea5e9;">P2</span></td><td>5 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>3 ms</td><td>0 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item"><div class="step-num" style="background:#6366f1;">1</div><div><strong>Time 0–2 (P1):</strong> P1 runs for 2 ms. Remaining = 2 ms.</div></div>
+            <div class="step-item"><div class="step-num" style="background:#0ea5e9;">2</div><div><strong>Time 2–4 (P2):</strong> P2 runs for 2 ms. Remaining = 3 ms.</div></div>
+            <div class="step-item"><div class="step-num" style="background:#10b981;">3</div><div><strong>Time 4–6 (P3):</strong> P3 runs for 2 ms. Remaining = 1 ms.</div></div>
+            <div class="step-item"><div class="step-num" style="background:#6366f1;">4</div><div><strong>Time 6–8 (P1):</strong> P1 finishes its last 2 ms. <em>CT(P1) = 8</em></div></div>
+            <div class="step-item"><div class="step-num" style="background:#0ea5e9;">5</div><div><strong>Time 8–10 (P2):</strong> P2 runs for 2 ms. Remaining = 1 ms.</div></div>
+            <div class="step-item"><div class="step-num" style="background:#10b981;">6</div><div><strong>Time 10–11 (P3):</strong> P3 finishes its last 1 ms. <em>CT(P3) = 11</em></div></div>
+            <div class="step-item"><div class="step-num" style="background:#0ea5e9;">7</div><div><strong>Time 11–12 (P2):</strong> P2 finishes its last 1 ms. <em>CT(P2) = 12</em></div></div>
+          </div>
+
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#6366f1; flex:2;">P1</div>
+              <div class="sg-block" style="background:#0ea5e9; flex:2;">P2</div>
+              <div class="sg-block" style="background:#10b981; flex:2;">P3</div>
+              <div class="sg-block" style="background:#6366f1; flex:2;">P1</div>
+              <div class="sg-block" style="background:#0ea5e9; flex:2;">P2</div>
+              <div class="sg-block" style="background:#10b981; flex:1;">P3</div>
+              <div class="sg-block" style="background:#0ea5e9; flex:1;">P2</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:16.67%">2</span>
+              <span style="left:33.33%">4</span>
+              <span style="left:50%">6</span>
+              <span style="left:66.67%">8</span>
+              <span style="left:83.33%">10</span>
+              <span style="left:91.67%">11</span>
+              <span style="left:100%">12</span>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT−AT</th><th>WT = TAT−BT</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>4</td><td>8</td>
+                  <td class="cell-highlight">8 − 0 = <strong>8</strong></td>
+                  <td class="cell-warn">8 − 4 = <strong>4</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#0ea5e9;">P2</span></td>
+                  <td>0</td><td>5</td><td>12</td>
+                  <td class="cell-highlight">12 − 0 = <strong>12</strong></td>
+                  <td class="cell-warn">12 − 5 = <strong>7</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>0</td><td>3</td><td>11</td>
+                  <td class="cell-highlight">11 − 0 = <strong>11</strong></td>
+                  <td class="cell-warn">11 − 3 = <strong>8</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#8b5cf6;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(8 + 12 + 11) / 3</div>
+              <div class="avg-result">= 10.33 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(4 + 7 + 8) / 3</div>
+              <div class="avg-result">= 6.33 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 2 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #f59e0b;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 2 — Different Arrival Times &nbsp;<span style="font-size:.85rem;font-weight:500;color:#8b5cf6;">TQ = 2 ms</span></h2>
+          <p>Processes arrive at staggered times. P1 gets extra turns initially since no other process has arrived yet, demonstrating how the ready queue evolves dynamically.</p>
+
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead><tr><th>Process</th><th>Burst Time</th><th>Arrival Time</th></tr></thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>5 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#f59e0b;">P2</span></td><td>2 ms</td><td>4 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>4 ms</td><td>5 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item"><div class="step-num" style="background:#6366f1;">1</div><div><strong>Time 0–2 (P1):</strong> Only P1 in queue. Runs 2 ms. Remaining = 3 ms. Queue: [P1]</div></div>
+            <div class="step-item"><div class="step-num" style="background:#6366f1;">2</div><div><strong>Time 2–4 (P1):</strong> Still only P1. Runs 2 ms more. Remaining = 1 ms. P2 arrives at t=4. Queue: [P2, P1]</div></div>
+            <div class="step-item"><div class="step-num" style="background:#f59e0b;">3</div><div><strong>Time 4–6 (P2):</strong> P2 runs 2 ms and finishes. P3 arrives at t=5. <em>CT(P2) = 6</em>. Queue: [P1, P3]</div></div>
+            <div class="step-item"><div class="step-num" style="background:#6366f1;">4</div><div><strong>Time 6–7 (P1):</strong> P1 runs its last 1 ms and finishes. <em>CT(P1) = 7</em>. Queue: [P3]</div></div>
+            <div class="step-item"><div class="step-num" style="background:#10b981;">5</div><div><strong>Time 7–9 (P3):</strong> P3 runs 2 ms. Remaining = 2 ms. Queue: [P3]</div></div>
+            <div class="step-item"><div class="step-num" style="background:#10b981;">6</div><div><strong>Time 9–11 (P3):</strong> P3 runs its last 2 ms and finishes. <em>CT(P3) = 11</em>. Queue: []</div></div>
+          </div>
+
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#6366f1; flex:2;">P1</div>
+              <div class="sg-block" style="background:#6366f1; flex:2;">P1</div>
+              <div class="sg-block" style="background:#f59e0b; flex:2;">P2</div>
+              <div class="sg-block" style="background:#6366f1; flex:1;">P1</div>
+              <div class="sg-block" style="background:#10b981; flex:2;">P3</div>
+              <div class="sg-block" style="background:#10b981; flex:2;">P3</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:18.18%">2</span>
+              <span style="left:36.36%">4</span>
+              <span style="left:54.55%">6</span>
+              <span style="left:63.64%">7</span>
+              <span style="left:81.82%">9</span>
+              <span style="left:100%">11</span>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT = CT−AT</th><th>WT = TAT−BT</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>5</td><td>7</td>
+                  <td class="cell-highlight">7 − 0 = <strong>7</strong></td>
+                  <td class="cell-highlight">7 − 5 = <strong>2</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#f59e0b;">P2</span></td>
+                  <td>4</td><td>2</td><td>6</td>
+                  <td class="cell-highlight">6 − 4 = <strong>2</strong></td>
+                  <td class="cell-ok">2 − 2 = <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>5</td><td>4</td><td>11</td>
+                  <td class="cell-highlight">11 − 5 = <strong>6</strong></td>
+                  <td class="cell-highlight">6 − 4 = <strong>2</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#8b5cf6;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(7 + 2 + 6) / 3</div>
+              <div class="avg-result">= 5 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(2 + 0 + 2) / 3</div>
+              <div class="avg-result">= 1.33 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Time Quantum Impact -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #f59e0b;"><span>⚡</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Impact of Time Quantum Size</h2>
+          <p>The choice of time quantum significantly affects the behaviour and performance of Round Robin.</p>
+          <div class="criteria-list">
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#ef4444;"></div>
+              <div><strong>TQ too small</strong><p>Excessive context switches → high overhead → wasted CPU time. System spends more time switching than executing.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#f59e0b;"></div>
+              <div><strong>TQ too large</strong><p>Degrades into FCFS behaviour → long waiting times for short processes → poor responsiveness.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#10b981;"></div>
+              <div><strong>Optimal TQ</strong><p>Slightly larger than the average CPU burst time — balances responsiveness and low overhead. Often 10–100 ms in practice.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advantages & Disadvantages -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #10b981;"><span>⚖️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Advantages &amp; Disadvantages</h2>
+          <div class="pros-cons">
+            <div class="pros-block">
+              <div class="pros-header"><span>✅</span> Advantages</div>
+              <ul class="pros-list">
+                <li><strong>Fairness:</strong> Every process gets an equal share of CPU time.</li>
+                <li><strong>Simplicity:</strong> Straightforward and easy to implement.</li>
+                <li><strong>Responsiveness:</strong> Ideal for time-sharing and interactive systems.</li>
+                <li>No starvation — every process will eventually get CPU time.</li>
+              </ul>
+            </div>
+            <div class="cons-block">
+              <div class="cons-header"><span>❌</span> Disadvantages</div>
+              <ul class="cons-list">
+                <li><strong>Overhead:</strong> Frequent context switches increase overhead, especially with small TQ.</li>
+                <li><strong>Underutilisation:</strong> A very large TQ causes unresponsiveness, like FCFS.</li>
+                <li>Higher average waiting time compared to SJF/SRTF.</li>
+                <li>Performance is highly sensitive to the choice of time quantum.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="study-cta">
+        <div class="cta-text">
+          <h3>Try Round Robin in the Visualizer!</h3>
+          <p>Set your own time quantum and process data — watch the cyclic Gantt chart build in real time.</p>
+        </div>
+        <a href="index.html" class="cta-btn" onclick="localStorage.setItem('startAlgo','rr')"><span>▶</span> Try RR Now</a>
+      </div>
+
+    </div><!-- /#tab-rr -->
+
+
+    <!-- ═══════════════════════════════════════
+         TAB 6 — PRIORITY SCHEDULING
+         ═══════════════════════════════════════ -->
+    <div class="study-body" id="tab-priority" style="display:none;">
+
+      <!-- Hero sub-banner -->
+      <div class="algo-hero-banner" style="--ab: #e11d48;">
+        <div class="algo-hero-left">
+          <span class="algo-hero-badge">Preemptive &amp; Non-Preemptive · Priority-Based</span>
+          <h2 class="algo-hero-title">Priority Scheduling <span>(PS)</span></h2>
+          <p class="algo-hero-sub">Every process is assigned a <em>priority number</em>. The CPU always runs the process with the <em>highest priority</em> (lowest number). Processes with equal priority are scheduled using FCFS.</p>
+        </div>
+        <div class="algo-hero-right">
+          <div class="algo-stat"><span class="stat-val">P#</span><span class="stat-label">Priority Number</span></div>
+          <div class="algo-stat"><span class="stat-val">⚠️</span><span class="stat-label">Starvation Risk</span></div>
+          <div class="algo-stat"><span class="stat-val">✓</span><span class="stat-label">Aging Fix</span></div>
+        </div>
+      </div>
+
+      <!-- How it Works -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #e11d48;"><span>🔑</span></div>
+        <div class="card-body">
+          <h2 class="card-title">How Priority Scheduling Works</h2>
+          <p>Each process is given a priority. The scheduler always selects the highest-priority process from the ready queue. Priority can be assigned internally (by the OS) or externally (by the user).</p>
+          <div class="impl-steps">
+            <div class="impl-step"><span class="impl-num">1</span><span><strong>Assign Priority:</strong> Each process receives a priority number (lower number = higher priority in most systems).</span></div>
+            <div class="impl-step"><span class="impl-num">2</span><span><strong>Sort by Priority:</strong> Processes in the ready queue are ordered by their priority.</span></div>
+            <div class="impl-step"><span class="impl-num">3</span><span><strong>Execute Highest:</strong> The CPU runs the process with the highest priority.</span></div>
+            <div class="impl-step"><span class="impl-num">4</span><span><strong>Preempt or Wait:</strong> In preemptive mode, a higher-priority arrival immediately takes the CPU. In non-preemptive, the current process finishes its burst.</span></div>
+            <div class="impl-step"><span class="impl-num">5</span><span><strong>Repeat:</strong> Continue until all processes complete.</span></div>
+          </div>
+          <div class="info-box" style="margin-top:1rem;">
+            <span class="info-icon">📌</span>
+            <span>Convention: <strong>Lower priority number = Higher priority</strong>. So P(1) runs before P(3).</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preemptive vs Non-Preemptive -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #8b5cf6;"><span>🔀</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Preemptive vs Non-Preemptive Priority</h2>
+          <div class="type-compare">
+            <div class="type-box" style="--tb: #e11d48;">
+              <div class="type-header"><span class="type-badge" style="background:#e11d48;">Preemptive</span></div>
+              <p>If a new process arrives with a <strong>higher priority</strong> than the currently running process, the CPU is immediately handed over.</p>
+              <ul class="type-examples">
+                <li>Also called Priority SRTF</li>
+                <li>Lower average waiting time</li>
+                <li>More context switches</li>
+              </ul>
+            </div>
+            <div class="type-box" style="--tb: #f59e0b;">
+              <div class="type-header"><span class="type-badge" style="background:#f59e0b;">Non-Preemptive</span></div>
+              <p>A higher-priority arrival must wait until the <strong>current process completes</strong> its CPU burst before it can run.</p>
+              <ul class="type-examples">
+                <li>Simpler to implement</li>
+                <li>Fewer context switches</li>
+                <li>Higher average waiting time</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Key Formulae -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #0ea5e9;"><span>🔢</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Key Formulae</h2>
+          <div class="term-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+            <div class="term-card" style="--tc: #e11d48;">
+              <div class="term-name">Turnaround Time (TAT)</div>
+              <div class="term-formula">TAT = Completion Time − Arrival Time</div>
+            </div>
+            <div class="term-card" style="--tc: #10b981;">
+              <div class="term-name">Waiting Time (WT)</div>
+              <div class="term-formula">WT = Turnaround Time − Burst Time</div>
+            </div>
+            <div class="term-card" style="--tc: #f59e0b;">
+              <div class="term-name">Priority</div>
+              <div class="term-formula">Lower number → Higher priority (typical convention)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 1 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #6366f1;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 1 — Same Arrival Time &nbsp;<span style="font-size:.85rem;font-weight:500;color:#e11d48;">Non-Preemptive</span></h2>
+          <p>All processes arrive at t = 0. The scheduler picks in order of priority: P2 (priority 1) → P1 (priority 2) → P3 (priority 3).</p>
+
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead><tr><th>Process</th><th>Priority</th><th>Burst Time</th><th>Arrival Time</th></tr></thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>2</td><td>5 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#f59e0b;">P2</span></td><td>1 ⭐</td><td>3 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>3</td><td>8 ms</td><td>0 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num" style="background:#f59e0b;">1</div>
+              <div><strong>Time 0–3 (P2):</strong> P2 has the highest priority (1). Runs to completion. <em>CT(P2) = 3</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">2</div>
+              <div><strong>Time 3–8 (P1):</strong> P1 has the next highest priority (2). Runs to completion. <em>CT(P1) = 8</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#10b981;">3</div>
+              <div><strong>Time 8–16 (P3):</strong> P3 has the lowest priority (3). Runs last. <em>CT(P3) = 16</em></div>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#f59e0b; flex:3;">P2</div>
+              <div class="sg-block" style="background:#6366f1; flex:5;">P1</div>
+              <div class="sg-block" style="background:#10b981; flex:8;">P3</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:18.75%">3</span>
+              <span style="left:50%">8</span>
+              <span style="left:100%">16</span>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead><tr><th>Process</th><th>AT</th><th>BT</th><th>Priority</th><th>CT</th><th>TAT = CT−AT</th><th>WT = TAT−BT</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>5</td><td>2</td><td>8</td>
+                  <td class="cell-highlight">8 − 0 = <strong>8</strong></td>
+                  <td class="cell-warn">8 − 5 = <strong>3</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#f59e0b;">P2</span></td>
+                  <td>0</td><td>3</td><td>1 ⭐</td><td>3</td>
+                  <td class="cell-highlight">3 − 0 = <strong>3</strong></td>
+                  <td class="cell-ok">3 − 3 = <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>0</td><td>8</td><td>3</td><td>16</td>
+                  <td class="cell-highlight">16 − 0 = <strong>16</strong></td>
+                  <td class="cell-warn">16 − 8 = <strong>8</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#e11d48;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(8 + 3 + 16) / 3</div>
+              <div class="avg-result">= 9 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(3 + 0 + 8) / 3</div>
+              <div class="avg-result">= 3.67 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario 2 -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #0ea5e9;"><span>📊</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Scenario 2 — Different Arrival Times &nbsp;<span style="font-size:.85rem;font-weight:500;color:#e11d48;">Non-Preemptive</span></h2>
+          <p>Processes arrive at different times. When a process finishes, the scheduler picks the highest-priority process that has <em>already arrived</em>.</p>
+
+          <div class="ex-table-wrap">
+            <table class="ex-table">
+              <thead><tr><th>Process</th><th>Priority</th><th>Burst Time</th><th>Arrival Time</th></tr></thead>
+              <tbody>
+                <tr><td><span class="job-dot" style="background:#6366f1;">P1</span></td><td>2</td><td>4 ms</td><td>0 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#f59e0b;">P2</span></td><td>1 ⭐</td><td>5 ms</td><td>1 ms</td></tr>
+                <tr><td><span class="job-dot" style="background:#10b981;">P3</span></td><td>3</td><td>3 ms</td><td>2 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-section-title">Step-by-Step Execution</h3>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num" style="background:#6366f1;">1</div>
+              <div><strong>Time 0–4 (P1):</strong> Only P1 available at t=0. Runs to completion (non-preemptive — P2's higher priority must wait). <em>CT(P1) = 4</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#f59e0b;">2</div>
+              <div><strong>Time 4–9 (P2):</strong> Both P2 (priority 1) and P3 (priority 3) have arrived. P2 wins — runs to completion. <em>CT(P2) = 9</em></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num" style="background:#10b981;">3</div>
+              <div><strong>Time 9–12 (P3):</strong> Only P3 remains. Runs to completion. <em>CT(P3) = 12</em></div>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Gantt Chart</h3>
+          <div class="static-gantt">
+            <div class="sg-bars">
+              <div class="sg-block" style="background:#6366f1; flex:4;">P1</div>
+              <div class="sg-block" style="background:#f59e0b; flex:5;">P2</div>
+              <div class="sg-block" style="background:#10b981; flex:3;">P3</div>
+            </div>
+            <div class="sg-times">
+              <span style="left:0%">0</span>
+              <span style="left:33.33%">4</span>
+              <span style="left:75%">9</span>
+              <span style="left:100%">12</span>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Results</h3>
+          <div class="ex-table-wrap">
+            <table class="ex-table ex-table-full">
+              <thead><tr><th>Process</th><th>AT</th><th>BT</th><th>Priority</th><th>CT</th><th>TAT = CT−AT</th><th>WT = TAT−BT</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="job-dot" style="background:#6366f1;">P1</span></td>
+                  <td>0</td><td>4</td><td>2</td><td>4</td>
+                  <td class="cell-highlight">4 − 0 = <strong>4</strong></td>
+                  <td class="cell-ok">4 − 4 = <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#f59e0b;">P2</span></td>
+                  <td>1</td><td>5</td><td>1 ⭐</td><td>9</td>
+                  <td class="cell-highlight">9 − 1 = <strong>8</strong></td>
+                  <td class="cell-warn">8 − 5 = <strong>3</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="job-dot" style="background:#10b981;">P3</span></td>
+                  <td>2</td><td>3</td><td>3</td><td>12</td>
+                  <td class="cell-highlight">12 − 2 = <strong>10</strong></td>
+                  <td class="cell-warn">10 − 3 = <strong>7</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="avg-row-cards">
+            <div class="avg-card" style="--ac:#e11d48;">
+              <div class="avg-label">Avg. Turnaround Time</div>
+              <div class="avg-calc">(4 + 8 + 10) / 3</div>
+              <div class="avg-result">= 7.33 ms</div>
+            </div>
+            <div class="avg-card" style="--ac:#10b981;">
+              <div class="avg-label">Avg. Waiting Time</div>
+              <div class="avg-calc">(0 + 3 + 7) / 3</div>
+              <div class="avg-result">= 3.33 ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Starvation & Aging -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #ef4444;"><span>⏳</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Starvation &amp; Aging</h2>
+          <p>The biggest problem with Priority Scheduling is <strong>starvation</strong>: a low-priority process may wait indefinitely if high-priority processes keep arriving.</p>
+          <div class="info-box" style="background:#fef2f2; border-color:#fecaca;">
+            <span class="info-icon" style="color:#ef4444;">⚠️</span>
+            <span>Example: A priority-10 process could wait for hours if priority-1 through priority-9 processes keep entering the queue — it never gets the CPU.</span>
+          </div>
+          <div class="criteria-list" style="margin-top:1rem;">
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#ef4444;"></div>
+              <div><strong>Starvation</strong><p>Low-priority processes are indefinitely delayed as higher-priority processes continuously preempt or arrive.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#10b981;"></div>
+              <div><strong>Solution: Aging</strong><p>Gradually increase the priority of a waiting process over time. A process that has waited long enough eventually gets the highest priority and runs.</p></div>
+            </div>
+            <div class="criteria-item">
+              <div class="criteria-dot" style="background:#0ea5e9;"></div>
+              <div><strong>Example of Aging</strong><p>A process's priority increases by 1 every 15 minutes. A priority-127 process will become priority-0 (highest) within ~32 hours, guaranteeing eventual execution.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advantages & Disadvantages -->
+      <section class="study-card">
+        <div class="card-icon-wrap" style="--c: #10b981;"><span>⚖️</span></div>
+        <div class="card-body">
+          <h2 class="card-title">Advantages &amp; Disadvantages</h2>
+          <div class="pros-cons">
+            <div class="pros-block">
+              <div class="pros-header"><span>✅</span> Advantages</div>
+              <ul class="pros-list">
+                <li>Important processes get CPU time faster — good for real-time systems.</li>
+                <li>Flexible: priority can reflect urgency, resource requirements, or user preferences.</li>
+                <li>Can be implemented as either preemptive or non-preemptive depending on system needs.</li>
+                <li>Simple to understand and reason about.</li>
+              </ul>
+            </div>
+            <div class="cons-block">
+              <div class="cons-header"><span>❌</span> Disadvantages</div>
+              <ul class="cons-list">
+                <li><strong>Starvation:</strong> Low-priority processes may never execute.</li>
+                <li>Determining the correct priority for each process is difficult.</li>
+                <li>Priority inversion can occur — a low-priority process holds a resource needed by a high-priority one.</li>
+                <li>Preemptive version incurs frequent context-switching overhead.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="study-cta">
+        <div class="cta-text">
+          <h3>Try Priority Scheduling in the Visualizer!</h3>
+          <p>Assign priorities to your processes and see how the scheduler picks execution order in real time.</p>
+        </div>
+        <a href="index.html" class="cta-btn" onclick="localStorage.setItem('startAlgo','priority')"><span>▶</span> Try Priority Now</a>
+      </div>
+
+    </div><!-- /#tab-priority -->
+
+  </div><!-- /.app-wrapper -->
+
+  <script>
+    function switchStudyTab(tab) {
+      // Hide all tabs
+      document.getElementById('tab-overview').style.display  = 'none';
+      document.getElementById('tab-sjf').style.display       = 'none';
+      document.getElementById('tab-fcfs').style.display      = 'none';
+      document.getElementById('tab-srtf').style.display      = 'none';
+      document.getElementById('tab-rr').style.display        = 'none';
+      document.getElementById('tab-priority').style.display  = 'none';
+      // Remove active from all buttons
+      document.querySelectorAll('.study-tab').forEach(t => t.classList.remove('active'));
+      // Show selected
+      document.getElementById('tab-' + tab).style.display = '';
+      document.getElementById('stab-' + tab).classList.add('active');
+      // Scroll to content
+      document.querySelector('.study-tabs-bar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Auto-select from hash
+    const h = location.hash.replace('#','');
+    if (h === 'sjf')      switchStudyTab('sjf');
+    if (h === 'fcfs')     switchStudyTab('fcfs');
+    if (h === 'srtf')     switchStudyTab('srtf');
+    if (h === 'rr')       switchStudyTab('rr');
+    if (h === 'priority') switchStudyTab('priority');
+  </script>
+</body>
+</html>

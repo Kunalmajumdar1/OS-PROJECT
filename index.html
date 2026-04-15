@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CPU Scheduling Visualizer</title>
+  <meta name="description" content="Visualize CPU scheduling algorithms: FCFS, SJF, SRTF, Round Robin, Priority. See Gantt charts and performance metrics instantly."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="study.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    /* ─── HERO BANNER ─────────────────────────────────── */
+    .viz-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c1a3a 100%);
+      padding: 36px 48px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .viz-hero-left {}
+    .viz-hero-tag {
+      display: inline-block;
+      background: rgba(99,102,241,0.18);
+      color: #a5b4fc;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(99,102,241,0.3);
+      margin-bottom: 10px;
+    }
+    .viz-hero-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .viz-hero-title span { color: #818cf8; }
+    .viz-hero-sub {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      max-width: 420px;
+    }
+    .viz-hero-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .viz-chip {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.3px;
+    }
+    .viz-hero-right {
+      display: flex;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .viz-stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 90px;
+    }
+    .viz-stat-val {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #818cf8;
+      line-height: 1;
+    }
+    .viz-stat-label {
+      display: block;
+      font-size: 0.65rem;
+      color: #64748b;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 5px;
+    }
+
+    /* ─── OVERRIDE PAGE LAYOUT ────────────────────────── */
+    .page-layout {
+      background: #f0f2f7;
+    }
+
+    /* ─── SIDEBAR UPGRADE ─────────────────────────────── */
+    .algo-sidebar {
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      width: 232px;
+      min-width: 232px;
+    }
+    .sidebar-label {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #a5b4fc;
+      padding: 14px 20px;
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 6px;
+    }
+    .algo-tab {
+      border-left: 3px solid transparent;
+      padding: 11px 16px 11px 20px;
+      border-radius: 0;
+    }
+    .algo-tab.active {
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f8ff 100%);
+      border-left-color: #6366f1;
+    }
+    .tab-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .algo-tab.active .tab-icon {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+    }
+    .tab-short { font-size: 0.85rem; font-weight: 700; }
+    .tab-long { font-size: 0.68rem; color: #94a3b8; margin-top: 1px; }
+    .algo-tab.active .tab-long { color: #818cf8; }
+
+    /* ─── MAIN CONTENT ────────────────────────────────── */
+    .main-content {
+      padding: 28px 32px;
+      gap: 24px;
+      grid-template-columns: 300px 1fr;
+    }
+
+    /* ─── INPUT PANEL ─────────────────────────────────── */
+    .input-panel {
+      padding: 0;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    .input-panel-header {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .input-panel-header-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(99,102,241,0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .input-panel-header .panel-title {
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 0;
+      letter-spacing: 0;
+    }
+    .input-panel-body {
+      padding: 22px 22px 18px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="number"] {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .form-group input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    }
+    .select-wrapper select {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .select-wrapper select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    }
+    .solve-btn {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border-radius: 10px;
+      margin-top: 6px;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+      font-size: 0.95rem;
+      padding: 13px;
+    }
+    .solve-btn:hover {
+      box-shadow: 0 6px 22px rgba(99,102,241,0.45);
+    }
+
+    /* ─── DIVIDER IN INPUT FORM ───────────────────────── */
+    .form-divider {
+      height: 1px;
+      background: #f1f5f9;
+      margin: 4px 0 16px;
+    }
+
+    /* ─── OUTPUT PANEL ────────────────────────────────── */
+    .output-panel {
+      padding: 0;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    .output-panel-header {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .output-panel-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .output-panel-header-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(16,185,129,0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .output-panel-header .panel-title {
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 0;
+      letter-spacing: 0;
+    }
+    .output-panel-body {
+      padding: 22px;
+    }
+    .output-header {
+      display: none; /* replaced by output-panel-header */
+    }
+
+    /* Badge moved into header */
+    .algo-badge {
+      background: rgba(16,185,129,0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.3);
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+    }
+    .rerun-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-radius: 8px;
+    }
+
+    /* Gantt styling upgrade */
+    .gantt-section { margin-bottom: 24px; }
+    .gantt-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gantt-title::before {
+      content: '';
+      display: block;
+      width: 3px;
+      height: 14px;
+      background: linear-gradient(180deg, #6366f1, #8b5cf6);
+      border-radius: 2px;
+    }
+    .gantt-bars {
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    .gantt-block { font-size: 0.82rem; font-weight: 800; }
+
+    /* Table upgrade */
+    .results-table thead th {
+      background: #f8fafc;
+      font-size: 0.72rem;
+      letter-spacing: 0.8px;
+      padding: 12px 16px;
+      color: #64748b;
+    }
+    .results-table tbody td { padding: 12px 16px; }
+    .results-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Placeholder upgrade */
+    .output-placeholder {
+      padding: 70px 20px;
+    }
+    .placeholder-icon { font-size: 3.5rem; }
+
+    /* ─── ALGO STUDY LINK in sidebar ──────────────────── */
+    .sidebar-study-link {
+      margin: auto 16px 0;
+      display: block;
+      text-align: center;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 10px;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+      transition: filter 0.2s, transform 0.2s;
+    }
+    .sidebar-study-link:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .sidebar-study-link span { margin-right: 6px; }
+
+    /* ─── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 980px) {
+      .viz-hero { padding: 24px 20px 20px; flex-direction: column; align-items: flex-start; }
+      .viz-hero-right { display: none; }
+      .main-content { grid-template-columns: 1fr; padding: 16px; }
+      .algo-sidebar { width: 100%; min-width: unset; flex-direction: row; flex-wrap: wrap;
+        padding: 10px 12px; position: static; border-right: none; border-bottom: 1px solid #e2e8f0; }
+      .sidebar-label { display: none; }
+      .algo-tab { width: auto; padding: 7px 12px; border-left: none;
+        border-bottom: 2px solid transparent; border-radius: 8px; }
+      .algo-tab.active { border-bottom-color: #6366f1; background: #eff6ff; }
+      .tab-long, .sidebar-study-link { display: none; }
+      .tab-icon { width: 22px; height: 22px; border-radius: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="app-header" style="background:#fff; border-bottom:1px solid #e2e8f0; padding:16px 40px;">
+      <div class="header-inner" style="justify-content:space-between;">
+        <div class="logo-area">
+          <a href="index.html" class="logo-link" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+            <div class="logo-icon" style="width:36px;height:36px;background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">⚙️</div>
+            <span class="logo-text">CPU <span class="accent">Scheduler</span></span>
+          </a>
+        </div>
+        <nav class="header-nav" style="display:flex;gap:6px;">
+          <a href="index.html" class="nav-link active" style="padding:7px 18px;background:#eff6ff;color:#4f46e5;border-radius:8px;font-weight:700;font-size:0.85rem;text-decoration:none;">Visualizer</a>
+          <a href="study.html" class="nav-link" style="padding:7px 18px;color:#64748b;border-radius:8px;font-weight:600;font-size:0.85rem;text-decoration:none;transition:background 0.2s,color 0.2s;"
+            onmouseover="this.style.background='#f1f5f9';this.style.color='#1e293b'"
+            onmouseout="this.style.background='transparent';this.style.color='#64748b'">Study Guide</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ═══ HERO ═══ -->
+    <div class="viz-hero">
+      <div class="viz-hero-left">
+        <div class="viz-hero-tag">Interactive Tool</div>
+        <h1 class="viz-hero-title">CPU Scheduling <span>Visualizer</span></h1>
+        <p class="viz-hero-sub">Enter process data, pick an algorithm, and instantly generate a Gantt chart with full performance metrics.</p>
+        <div class="viz-hero-chips">
+          <span class="viz-chip">⚡ Real-time Gantt</span>
+          <span class="viz-chip">📊 TAT &amp; WT Metrics</span>
+          <span class="viz-chip">✏️ Editable Results</span>
+          <span class="viz-chip">6 Algorithms</span>
+        </div>
+      </div>
+      <div class="viz-hero-right">
+        <div class="viz-stat">
+          <span class="viz-stat-val">6</span>
+          <span class="viz-stat-label">Algorithms</span>
+        </div>
+        <div class="viz-stat">
+          <span class="viz-stat-val">∞</span>
+          <span class="viz-stat-label">Processes</span>
+        </div>
+        <div class="viz-stat">
+          <span class="viz-stat-val">⚡</span>
+          <span class="viz-stat-label">Instant</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BODY ═══ -->
+    <div class="page-layout">
+
+      <!-- SIDEBAR -->
+      <aside class="algo-sidebar" id="algo-sidebar">
+        <div class="sidebar-label">Algorithms</div>
+
+        <button class="algo-tab active" data-algo="fcfs" onclick="selectAlgoTab(this, 'fcfs')" id="tab-fcfs">
+          <span class="tab-icon">①</span>
+          <span class="tab-content">
+            <span class="tab-short">FCFS</span>
+            <span class="tab-long">First Come First Serve</span>
+          </span>
+        </button>
+
+        <button class="algo-tab" data-algo="sjf" onclick="selectAlgoTab(this, 'sjf')" id="tab-sjf">
+          <span class="tab-icon">②</span>
+          <span class="tab-content">
+            <span class="tab-short">SJF</span>
+            <span class="tab-long">Shortest Job First</span>
+          </span>
+        </button>
+
+        <button class="algo-tab" data-algo="srtf" onclick="selectAlgoTab(this, 'srtf')" id="tab-srtf">
+          <span class="tab-icon">③</span>
+          <span class="tab-content">
+            <span class="tab-short">SRTF</span>
+            <span class="tab-long">Shortest Remaining Time First</span>
+          </span>
+        </button>
+
+        <button class="algo-tab" data-algo="rr" onclick="selectAlgoTab(this, 'rr')" id="tab-rr">
+          <span class="tab-icon">④</span>
+          <span class="tab-content">
+            <span class="tab-short">RR</span>
+            <span class="tab-long">Round Robin</span>
+          </span>
+        </button>
+
+        <button class="algo-tab" data-algo="priority_np" onclick="selectAlgoTab(this, 'priority_np')" id="tab-priority_np">
+          <span class="tab-icon">⑤</span>
+          <span class="tab-content">
+            <span class="tab-short">Priority NP</span>
+            <span class="tab-long">Priority (Non-Preemptive)</span>
+          </span>
+        </button>
+
+        <button class="algo-tab" data-algo="priority_p" onclick="selectAlgoTab(this, 'priority_p')" id="tab-priority_p">
+          <span class="tab-icon">⑥</span>
+          <span class="tab-content">
+            <span class="tab-short">Priority P</span>
+            <span class="tab-long">Priority (Preemptive)</span>
+          </span>
+        </button>
+
+        <a href="study.html" class="sidebar-study-link" style="margin-bottom: 8px;"><span>📖</span> Study Guide</a>
+
+        <button onclick="showDonateTab(this)" id="tab-donate" class="sidebar-study-link" style="margin: 0 16px 16px; border: none; width: auto; cursor: pointer; display: block; font-family: 'Inter', sans-serif;">
+          <span>❤️</span> Support Project
+        </button>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main-content">
+
+        <!-- INPUT PANEL -->
+        <section class="panel input-panel" id="input-panel">
+          <div class="input-panel-header">
+            <div class="input-panel-header-icon">⚙️</div>
+            <h2 class="panel-title">Configure</h2>
+          </div>
+          <div class="input-panel-body">
+
+            <div class="form-group">
+              <label for="algorithm-select">Algorithm</label>
+              <div class="select-wrapper">
+                <select id="algorithm-select">
+                  <option value="fcfs">First Come First Serve (FCFS)</option>
+                  <option value="sjf">Shortest Job First (SJF)</option>
+                  <option value="srtf">Shortest Remaining Time First (SRTF)</option>
+                  <option value="rr">Round Robin (RR)</option>
+                  <option value="priority_np">Priority — Non-Preemptive</option>
+                  <option value="priority_p">Priority — Preemptive</option>
+                </select>
+                <span class="select-arrow">▾</span>
+              </div>
+            </div>
+
+            <div class="form-group" id="quantum-group" style="display:none;">
+              <label for="quantum-input">Time Quantum</label>
+              <input type="number" id="quantum-input" placeholder="e.g. 2" min="1" value="2"/>
+            </div>
+
+            <div class="form-divider"></div>
+
+            <div class="form-group">
+              <label for="arrival-input">Arrival Times <span class="hint">(space-separated)</span></label>
+              <input type="text" id="arrival-input" placeholder="e.g. 0 2 4 6"/>
+            </div>
+
+            <div class="form-group">
+              <label for="burst-input">Burst Times <span class="hint">(space-separated)</span></label>
+              <input type="text" id="burst-input" placeholder="e.g. 5 3 8 4"/>
+            </div>
+
+            <div class="form-group" id="priority-group" style="display:none;">
+              <label for="priority-input">Priority Values <span class="hint">(lower = higher priority)</span></label>
+              <input type="text" id="priority-input" placeholder="e.g. 2 1 3 4"/>
+            </div>
+
+            <button class="solve-btn" id="solve-btn" onclick="solve()">
+              <span class="btn-icon">▶</span> Solve
+            </button>
+
+            <div id="error-msg" class="error-msg"></div>
+          </div>
+        </section>
+
+        <!-- OUTPUT PANEL -->
+        <section class="panel output-panel" id="output-panel">
+          <div class="output-panel-header">
+            <div class="output-panel-header-left">
+              <div class="output-panel-header-icon">📊</div>
+              <h2 class="panel-title">Results</h2>
+            </div>
+            <div class="output-header-controls">
+              <span class="algo-badge" id="algo-badge">FCFS</span>
+              <button class="rerun-btn" id="rerun-btn" onclick="reRunFromTable()" style="display:none;" title="Re-run with edited values">
+                <span>🔄</span> Re-Run
+              </button>
+            </div>
+          </div>
+
+          <div class="output-panel-body">
+            <!-- hidden legacy output-header so JS still works -->
+            <div class="output-header" style="display:none;">
+              <h2 class="panel-title">Output</h2>
+            </div>
+
+            <div id="output-placeholder" class="output-placeholder">
+              <div class="placeholder-icon">📊</div>
+              <p>Enter your values and click <strong>Solve</strong> to see the results.</p>
+            </div>
+
+            <div id="output-result" style="display:none;">
+              <!-- Gantt Chart -->
+              <div class="gantt-section">
+                <h3 class="gantt-title">Gantt Chart</h3>
+                <div class="gantt-scroll-wrapper">
+                  <div class="gantt-bars" id="gantt-bars"></div>
+                  <div class="gantt-times" id="gantt-times"></div>
+                </div>
+              </div>
+
+              <!-- Results Table -->
+              <div class="table-wrapper">
+                <table class="results-table" id="results-table">
+                  <thead>
+                    <tr>
+                      <th>Job</th>
+                      <th>Arrival Time <span class="editable-hint">✎</span></th>
+                      <th>Burst Time <span class="editable-hint">✎</span></th>
+                      <th>Finish Time</th>
+                      <th>Turnaround Time</th>
+                      <th>Waiting Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="results-tbody"></tbody>
+                  <tfoot id="results-tfoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DONATE PANEL -->
+        <section class="panel donate-panel" id="donate-panel" style="display:none; padding: 48px; text-align: center; background: #fff; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); grid-column: 1 / -1; min-height: 500px;">
+          <h2 style="font-size: 2rem; font-weight: 800; color: #1e293b; margin-bottom: 16px;">Support the Visualizer</h2>
+          <p style="color: #64748b; font-size: 1.05rem; max-width: 520px; margin: 0 auto 36px; line-height: 1.6;">If you found this tool helpful for your studies or work, consider sending a tiny donation! Your support helps keep this tool ad-free and continuously improving.</p>
+          
+          <div style="background: #f8fafc; padding: 36px; border-radius: 24px; border: 1px dashed #cbd5e1; display: inline-block;">
+            <p style="font-weight: 700; color: #334155; margin-bottom: 24px; font-size: 1.15rem;">Scan with Google Pay or any UPI app</p>
+            <img src="image/qr-code.jpeg" alt="Scan to Donate" style="width: 260px; height: 260px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); margin-bottom: 28px;" 
+                 onerror="this.outerHTML='<div style=\'width:260px;height:260px;display:flex;align-items:center;justify-content:center;background:#e2e8f0;border-radius:16px;margin-bottom:28px;color:#64748b;font-size:0.85rem;text-align:center;padding:20px;border:2px dashed #cbd5e1;margin-left:auto;margin-right:auto;\'>Image not found.<br><br>Please save your QR code image as <b>qr-code.png</b> in the same folder as this project.</div>'"/>
+            <p style="font-size: 1.15rem; color: #475569; margin-bottom: 8px;">UPI ID: <strong style="color: #0ea5e9;">anuragbatham527@oksbi</strong></p>
+            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 12px; font-weight: 600;">❤️ Thank you for your generous support! ❤️</p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
